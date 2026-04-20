@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <title>Robot Game Hub - 3 in 1</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap');
+
+        body { 
+            background-color: #050508; color: #00ff00; font-family: 'Orbitron', sans-serif;
+            margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; overflow: hidden;
+        }
+
+        /* Navigatie */
+        .nav-header { margin-bottom: 20px; display: flex; gap: 10px; }
+        .nav-btn { 
+            background: #111; border: 2px solid #00ff00; color: #00ff00; 
+            padding: 10px 15px; cursor: pointer; font-family: inherit; font-size: 12px; transition: 0.3s; border-radius: 5px;
+        }
+        .nav-btn.active { background: #00ff00; color: #000; box-shadow: 0 0 15px #00ff00; }
+
+        /* Slider Container */ 
+        .view-viewport { 
+            width: 900px; overflow: hidden; border: 3px solid #00ff00; 
+            border-radius: 20px; background: #0a0a12;
+        }
+        .view-slider { display: flex; width: 300%; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+        .screen { width: 33.333%; padding: 40px; display: flex; gap: 40px; align-items: center; box-sizing: border-box; position: relative; height: 500px; }
+
+        /* --- ROBOT DESIGN --- */
+        .robot-visual { width: 160px; display: flex; flex-direction: column; align-items: center; animation: float 3s infinite ease-in-out; }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        .head { width: 90px; height: 70px; background: #1a1a2e; border: 3px solid #00ff00; display: flex; justify-content: space-around; padding-top: 15px; border-radius: 12px; }
+        .eye { width: 18px; height: 18px; background: #00ff00; border-radius: 50%; box-shadow: 0 0 10px #00ff00; }
+        .body-box { width: 130px; height: 100px; background: #1a1a2e; border: 3px solid #00ff00; position: relative; border-radius: 15px; margin-top: 8px; }
+        .scanner { width: 100%; height: 4px; background: #00ff00; position: absolute; animation: scan 2s infinite linear; }
+        @keyframes scan { 0% { top: 0; } 100% { top: 95%; } }
+
+        /* --- BOTER KAAS EN EIEREN GRID --- */
+        .ttt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 240px; margin: 0 auto; }
+        .cell { 
+            width: 70px; height: 70px; background: #111; border: 2px solid #00ff00; 
+            display: flex; align-items: center; justify-content: center; font-size: 30px; cursor: pointer; transition: 0.2s;
+        }
+        .cell:hover { background: #222; }
+        .cell.taken { cursor: not-allowed; }
+
+        /* --- UI --- */
+        .game-info { text-align: center; flex: 1; }
+        .big-text { font-size: 70px; color: #fff; margin: 10px 0; text-shadow: 0 0 15px #00ff00; }
+        button.action-btn { background: transparent; border: 2px solid #00ff00; color: #00ff00; padding: 10px; margin: 5px; cursor: pointer; font-family: inherit; font-weight: bold; width: 45%; border-radius: 5px; }
+        button.action-btn:hover { background: #00ff00; color: #000; }
+        .full { width: 95% !important; background: #00ff00; color: #000; margin-top: 10px; }
+        input { background: #000; border: 2px solid #ff00ff; color: #fff; padding: 10px; width: 60px; font-family: inherit; font-size: 20px; text-align: center; outline: none; }
+    </style>
+</head>
+<body>
+
+    <div class="nav-header">
+        <button id="btn0" class="nav-btn active" onclick="swipe(0)">ROBOT RADER</button>
+        <button id="btn1" class="nav-btn" onclick="swipe(1)">JIJ RAADT</button>
+        <button id="btn2" class="nav-btn" onclick="swipe(2)">BOTER KAAS EIEREN</button>
+    </div>
+
+    <div class="view-viewport">
+        <div class="view-slider" id="slider">
+            
+            <div class="screen">
+                <div class="game-info">
+                    <h1>ROBOT HACK</h1>
+                    <div id="robot-gok" class="big-text">--</div>
+                    <button class="action-btn" onclick="robotReageer('lager')">LAGER</button>
+                    <button class="action-btn" onclick="robotReageer('hoger')">HOGER</button>
+                    <button class="action-btn full" onclick="robotReageer('goed')">CORRECT!</button>
+                </div>
+                <div class="robot-visual">
+                    <div class="head"><div class="eye"></div><div class="eye"></div></div>
+                    <div class="body-box"><div class="scanner"></div></div>
+                </div>
+            </div>
+
+            <div class="screen">
+                <div class="robot-visual" style="filter: hue-rotate(280deg);">
+                    <div class="head"><div class="eye"></div><div class="eye"></div></div>
+                    <div class="body-box"><div class="scanner"></div></div>
+                </div>
+                <div class="game-info">
+                    <h1 style="color:#ff00ff">CODE KRAKEN</h1>
+                    <input type="number" id="user-input" placeholder="?">
+                    <div id="u-status" style="margin: 15px 0;">RAAD MIJN GETAL</div>
+                    <button class="action-btn full" style="border-color:#ff00ff; color:#ff00ff;" onclick="userGok()">VOER IN</button>
+                </div>
+            </div>
+
+            <div class="screen">
+                <div class="game-info">
+                    <h1 style="color:#00d2ff">TIC-TAC-BOT</h1>
+                    <div class="ttt-grid" id="ttt-grid">
+                        <div class="cell" onclick="makeMove(0)"></div>
+                        <div class="cell" onclick="makeMove(1)"></div>
+                        <div class="cell" onclick="makeMove(2)"></div>
+                        <div class="cell" onclick="makeMove(3)"></div>
+                        <div class="cell" onclick="makeMove(4)"></div>
+                        <div class="cell" onclick="makeMove(5)"></div>
+                        <div class="cell" onclick="makeMove(6)"></div>
+                        <div class="cell" onclick="makeMove(7)"></div>
+                        <div class="cell" onclick="makeMove(8)"></div>
+                    </div>
+                    <div id="ttt-status" style="margin-top:15px; font-size:12px;">JOUW BEURT (X)</div>
+                    <button class="action-btn full" style="border-color:#00d2ff; color:#00d2ff;" onclick="resetTTT()">RESET</button>
+                </div>
+                <div class="robot-visual" style="filter: hue-rotate(180deg);">
+                    <div class="head"><div class="eye"></div><div class="eye"></div></div>
+                    <div class="body-box"><div class="scanner"></div></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function swipe(index) {
+            document.getElementById('slider').style.transform = `translateX(-${index * 33.333}%)`;
+            for(let i=0; i<3; i++) document.getElementById('btn'+i).classList.toggle('active', i === index);
+            if(index === 1) resetUserGame();
+        }
+
+        // GAME 1: ROBOT RAADT
+        let rLaag = 1, rHoog = 100, rGok;
+        function rBereken() {
+            rGok = Math.floor((rLaag + rHoog) / 2);
+            document.getElementById('robot-gok').innerText = rGok;
+        }
+        function robotReageer(s) {
+            if (s === 'goed') { alert("Robot wint!"); rReset(); }
+            else if (s === 'hoger') { rLaag = rGok + 1; rBereken(); }
+            else if (s === 'lager') { rHoog = rGok - 1; rBereken(); }
+        }
+        function rReset() { rLaag = 1; rHoog = 100; rBereken(); }
+
+        // GAME 2: JIJ RAADT
+        let geheim;
+        function resetUserGame() { geheim = Math.floor(Math.random()*100)+1; document.getElementById('u-status').innerText = "RAAD 1-100"; }
+        function userGok() {
+            let g = parseInt(document.getElementById('user-input').value);
+            if(g === geheim) { alert("Goed!"); resetUserGame(); }
+            else document.getElementById('u-status').innerText = g < geheim ? "HOGER" : "LAGER";
+            document.getElementById('user-input').value = "";
+        }
+
+        // GAME 3: BOTER KAAS EN EIEREN
+        let board = ["","","","","","","","",""];
+        let gameActive = true;
+
+        function makeMove(id) {
+            if (board[id] === "" && gameActive) {
+                board[id] = "X";
+                drawBoard();
+                if (!checkWin()) {
+                    document.getElementById('ttt-status').innerText = "ROBOT DENKT...";
+                    setTimeout(robotMove, 500);
+                }
+            }
+        }
+
+        function robotMove() {
+            let empty = board.map((v, i) => v === "" ? i : null).filter(v => v !== null);
+            if (empty.length > 0 && gameActive) {
+                let move = empty[Math.floor(Math.random() * empty.length)];
+                board[move] = "O";
+                drawBoard();
+                checkWin();
+                if(gameActive) document.getElementById('ttt-status').innerText = "JOUW BEURT (X)";
+            }
+        }
+
+        function drawBoard() {
+            const cells = document.querySelectorAll('.cell');
+            board.forEach((val, i) => {
+                cells[i].innerText = val;
+                cells[i].style.color = val === "X" ? "#00ff00" : "#ff0000";
+            });
+        }
+
+        function checkWin() {
+            const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+            for (let s of wins) {
+                if (board[s[0]] && board[s[0]] === board[s[1]] && board[s[0]] === board[s[2]]) {
+                    alert(board[s[0]] + " WINT!");
+                    gameActive = false;
+                    return true;
+                }
+            }
+            if (!board.includes("")) { alert("GELIJKSPEL!"); gameActive = false; return true; }
+            return false;
+        }
+
+        function resetTTT() {
+            board = ["","","","","","","","",""];
+            gameActive = true;
+            drawBoard();
+            document.getElementById('ttt-status').innerText = "JOUW BEURT (X)";
+        }
+
+        rBereken();
+    </script>
+</body>
+</html>
